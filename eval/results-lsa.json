@@ -1,0 +1,111 @@
+{
+  "fixture": "Synthetic fictional Orion Library handbook; pages are short by design and each answerable question has known evidence IDs.",
+  "retriever": "lsa",
+  "k": 3,
+  "case_count": 10,
+  "answerable_count": 7,
+  "unanswerable_count": 3,
+  "recall_at_k": 0.8571428571428571,
+  "mrr_at_k": 0.8571428571428571,
+  "unanswerable_abstention_rate": 0.6666666666666666,
+  "cases": [
+    {
+      "question": "How much does an annual membership cost?",
+      "relevant": [
+        "p1:c1"
+      ],
+      "retrieved": [
+        "p1:c1",
+        "p6:c1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "question": "On which day is the library closed?",
+      "relevant": [
+        "p2:c1"
+      ],
+      "retrieved": [
+        "p2:c1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "question": "How long can guests reserve a workstation?",
+      "relevant": [
+        "p3:c1"
+      ],
+      "retrieved": [
+        "p3:c1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "question": "What deposit is required for a private meeting?",
+      "relevant": [
+        "p4:c1"
+      ],
+      "retrieved": [
+        "p4:c1",
+        "p5:c1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "question": "When is the children's storytelling session?",
+      "relevant": [
+        "p5:c1"
+      ],
+      "retrieved": [
+        "p5:c1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "question": "What happens if a book is lost?",
+      "relevant": [
+        "p6:c1"
+      ],
+      "retrieved": [
+        "p6:c1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "question": "How many items may a patron take out?",
+      "relevant": [
+        "p1:c1"
+      ],
+      "retrieved": [],
+      "recall": 0.0,
+      "reciprocal_rank": 0
+    },
+    {
+      "question": "Who discovered penicillin?",
+      "relevant": [],
+      "retrieved": [],
+      "abstained": true
+    },
+    {
+      "question": "Explain photosynthesis in chloroplasts.",
+      "relevant": [],
+      "retrieved": [],
+      "abstained": true
+    },
+    {
+      "question": "Who founded the library?",
+      "relevant": [],
+      "retrieved": [
+        "p2:c1",
+        "p1:c1"
+      ],
+      "abstained": false
+    }
+  ]
+}

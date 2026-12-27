@@ -1,0 +1,23 @@
+{
+  "description": "Synthetic fictional Orion Library handbook; pages are short by design and each answerable question has known evidence IDs.",
+  "pages": [
+    "An annual Orion Library membership costs 300 rupees. Members may borrow up to four books. Each loan lasts 14 calendar days. One renewal is allowed if no other reader has reserved the title.",
+    "The library is open from Tuesday to Sunday. On Monday the building is closed. The reading hall opens at nine in the morning and closes at six in the evening.",
+    "The digital learning room has 12 computers. Visitors reserve a workstation for 45 minutes. Wi-Fi is free for members. Guests obtain a temporary access code from reception.",
+    "The community meeting room accommodates 25 people. Requests must be submitted at least two days ahead. Private meetings require a refundable reservation deposit of 500 rupees. Public reading clubs are exempt.",
+    "The children's storytelling session starts at eleven every Saturday morning. Parents or guardians must supervise children under eight. The session is free and registration is not required.",
+    "Lost books must be replaced with a copy of the same edition. If that edition is unavailable, members pay the original purchase cost. The librarian records the replacement in the loan system."
+  ],
+  "cases": [
+    {"question": "How much does an annual membership cost?", "relevant": ["p1:c1"]},
+    {"question": "On which day is the library closed?", "relevant": ["p2:c1"]},
+    {"question": "How long can guests reserve a workstation?", "relevant": ["p3:c1"]},
+    {"question": "What deposit is required for a private meeting?", "relevant": ["p4:c1"]},
+    {"question": "When is the children's storytelling session?", "relevant": ["p5:c1"]},
+    {"question": "What happens if a book is lost?", "relevant": ["p6:c1"]},
+    {"question": "How many items may a patron take out?", "relevant": ["p1:c1"]},
+    {"question": "Who discovered penicillin?", "relevant": []},
+    {"question": "Explain photosynthesis in chloroplasts.", "relevant": []},
+    {"question": "Who founded the library?", "relevant": []}
+  ]
+}

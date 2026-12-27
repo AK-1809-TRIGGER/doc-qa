@@ -1,0 +1,5 @@
+Orion Library is a fictional community library. Annual membership costs 300 rupees. Members may borrow up to four books for 14 calendar days. Renewals are available once per loan if nobody has reserved the title. The library is closed every Monday.
+
+The library's digital learning room has 12 computers. Visitors can reserve a workstation for 45 minutes. Wi-Fi access is free for members; guests receive a temporary access code from the reception desk.
+
+The community meeting room can accommodate 25 people. Bookings must be requested at least two days in advance. A refundable reservation deposit of 500 rupees applies to private meetings. Public reading clubs are exempt.

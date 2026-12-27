@@ -1,102 +1,62 @@
-import os
-from groq import Groq
-from pypdf import PdfReader
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
-from dotenv import load_dotenv
-load_dotenv()
+"""CLI entry point. Offline evidence retrieval is the default."""
 
-API_KEY = os.getenv("GROQ_API_KEY")
-client = Groq(api_key=API_KEY)
+import argparse
+import sys
 
-def extract_text(file_path):
-    if file_path.lower().endswith(".pdf"):
-        reader = PdfReader(file_path)
-        text = ""
-        for page in reader.pages:
-            extracted = page.extract_text()
-            if extracted:
-                text += extracted + "\n"
-        return text
-    else:
-        with open(file_path, "r", encoding="utf-8") as f:
-            return f.read()
+from docqa.answer import ABSTAIN_TEXT, answer_with_groq
+from docqa.retrieval import RetrievalIndex, make_chunks, read_document
 
-def chunk_text(text, chunk_size=200, overlap=30):
-    words = text.split()
-    chunks = []
-    i = 0
-    while i < len(words):
-        chunk = " ".join(words[i: i + chunk_size])
-        if chunk.strip():
-            chunks.append(chunk)
-        i += chunk_size - overlap
-    return chunks
 
-def build_index(chunks):
-    vectorizer = TfidfVectorizer(stop_words="english")
-    matrix = vectorizer.fit_transform(chunks)
-    return vectorizer, matrix
-
-def search_chunks(query, chunks, vectorizer, matrix, top_k=3):
-    query_vec = vectorizer.transform([query])
-    scores = cosine_similarity(query_vec, matrix).flatten()
-    top_indices = scores.argsort()[-top_k:][::-1]
-    return [(chunks[i], round(float(scores[i]), 3)) for i in top_indices]
-
-def answer_question(question, relevant_chunks):
-    context = "\n\n".join(
-        [f"[Source chunk {i+1}]:\n{chunk}" for i, (chunk, _) in enumerate(relevant_chunks)]
-    )
-    prompt = f"""You are a helpful assistant. Answer the question using ONLY the context below.
-If the answer is not in the context, say: "I could not find this in the document."
-Always mention which source chunk(s) you used.
-
-Context:
-{context}
-
-Question: {question}
-
-Answer:"""
-    response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
-        messages=[{"role": "user", "content": prompt}]
-    )
-    return response.choices[0].message.content
-
-def main():
-    print("=" * 50)
-    print("   Mini Document Q&A System (Powered by Gemini)")
-    print("=" * 50)
-
-    file_path = input("\nEnter path to your PDF or .txt file: ").strip()
-    if not os.path.exists(file_path):
-        print("File not found.")
+def print_result(index: RetrievalIndex, question: str, args: argparse.Namespace) -> None:
+    hits = index.search(question, top_k=args.top_k, min_score=args.min_score)
+    if not hits:
+        print(ABSTAIN_TEXT)
         return
+    if args.mode == "groq":
+        print("\nAnswer:", answer_with_groq(question, hits))
+    else:
+        print("\nRetrieved evidence (not a generated answer):")
+    for hit in hits:
+        print(f"\n[{hit.citation}] cosine={hit.score:.3f}\n{hit.text}")
+    print("-" * 48)
 
-    print("\n📄 Extracting text...")
-    text = extract_text(file_path)
-    print(f"✅ Extracted {len(text):,} characters")
 
-    print("✂️  Splitting into chunks...")
-    chunks = chunk_text(text)
-    print(f"✅ Created {len(chunks)} chunks")
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("document", nargs="?", help="Path to a UTF-8 .txt or text PDF")
+    parser.add_argument("--question", "-q", help="Single non-interactive query")
+    parser.add_argument("--mode", choices=["offline", "groq"], default="offline")
+    parser.add_argument("--retriever", choices=["tfidf", "lsa"], default="tfidf")
+    parser.add_argument("--chunk-size", type=int, default=200)
+    parser.add_argument("--overlap", type=int, default=30)
+    parser.add_argument("--top-k", type=int, default=3)
+    parser.add_argument("--min-score", type=float, default=None)
+    args = parser.parse_args(argv)
+    try:
+        path = args.document or input("Enter path to your PDF or .txt file: ").strip()
+        chunks = make_chunks(read_document(path), args.chunk_size, args.overlap)
+        index = RetrievalIndex(chunks, args.retriever)
+        print(f"DocQA | {index.method.upper()} index | {len(chunks)} chunks | {args.mode} mode")
+        if args.question is not None:
+            print_result(index, args.question, args)
+            return 0
+        print("Ask about your document. Type quit to exit.")
+        while True:
+            question = input("\nYour question: ").strip()
+            if question.lower() in {"quit", "exit", "q"}:
+                return 0
+            if not question:
+                continue
+            try:
+                print_result(index, question, args)
+            except (ValueError, RuntimeError) as exc:
+                print(f"Error: {exc}", file=sys.stderr)
+    except (ValueError, RuntimeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+    except (EOFError, KeyboardInterrupt):
+        return 0
 
-    print("📊 Building search index...")
-    vectorizer, matrix = build_index(chunks)
-    print("✅ Index ready!\n")
-
-    print("Ask questions about your document. Type 'quit' to exit.\n")
-
-    while True:
-        question = input("\n❓ Your question: ").strip()
-        if question.lower() in ["quit", "exit", "q"]:
-            break
-        if not question:
-            continue
-        relevant_chunks = search_chunks(question, chunks, vectorizer, matrix)
-        answer = answer_question(question, relevant_chunks)
-        print(f"\n💡 Answer:\n{answer}\n" + "-"*50)
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
