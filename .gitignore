@@ -8,3 +8,5 @@ venv/
 .coverage
 .pytest_cache/
 .DS_Store
+deploy/aws/task-definition.rendered.json
+*.secret

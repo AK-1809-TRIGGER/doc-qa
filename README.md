@@ -46,7 +46,7 @@ Groq is only initialized in this mode. No request is made when retrieval finds n
 ## Local REST API demo
 
 ```bash
-python -m uvicorn api:app --host 127.0.0.1 --port 8000
+python serve.py
 ```
 
 Open **http://127.0.0.1:8000/docs** for the interactive OpenAPI interface. Example request:
@@ -57,16 +57,21 @@ curl -s -X POST http://127.0.0.1:8000/query \
   -d '{"document":"Annual membership costs 300 rupees.","question":"membership costs"}'
 ```
 
-The endpoint returns retrieval status, IDs, scores and evidence excerpts. It accepts text in JSON and does not call an LLM. PDF ingestion remains in the CLI. The service is a local development demo, not an authenticated multi-user deployment.
+The endpoint returns retrieval status, IDs, scores and evidence excerpts. It accepts text in JSON and does not call an LLM. PDF ingestion remains in the CLI. This starts a loopback-only local development service, with no credentials needed. Protected mode is required for containers/network deployment and is not a multi-user identity system.
 
 A Dockerfile is supplied for local packaging:
 
 ```bash
 docker build -t docqa .
-docker run --rm -p 127.0.0.1:8000:8000 docqa
+# Securely set an ephemeral token in the caller shell first.
+export DOCQA_API_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+docker run --rm --read-only --memory=1g --cpus=1 \
+  -p 127.0.0.1:8000:8000 --env DOCQA_API_TOKEN docqa
 ```
 
-The Docker recipe and CI workflow are provided for reproducibility; neither a public deployment nor a CI run is claimed.
+Container requests to /query require the same token via X-DocQA-Token. /health carries no data for runtime probes. The image uses a non-root user, one worker, dynamic PORT, API-only dependencies and resource safeguards. The Docker recipe and CI workflow are provided for reproducibility; no container build, production cloud deployment or CI execution is claimed here.
+
+**[Cloud deployment guide](docs/CLOUD_DEPLOYMENT.md)** provides an AWS ECR / ECS Fargate task template, Google Cloud Run / Artifact Registry commands, private/authenticated access, secrets, health probes, cost warnings and cleanup. These cloud procedures are prepared, not deployed.
 
 ## Architecture
 
@@ -120,6 +125,9 @@ The checked-in fixture contains six fictional document pages and ten manually la
 ```text
 app.py                    CLI entry point
 api.py                    FastAPI retrieval endpoint
+serve.py                  Portable Uvicorn entry point with runtime PORT
+healthcheck.py            HTTP health probe
+docqa/api_security.py      Access guard and request/concurrency limits
 docqa/retrieval.py        PDF/TXT ingestion, overlapping chunks, retrieval
 docqa/answer.py           Optional Groq generation + citation validation
 examples/handbook.txt     Fictional offline demo
@@ -127,7 +135,9 @@ eval/fixture.json         Labeled synthetic queries and evidence
 eval/run.py               Recall, MRR and abstention evaluator
 tests/test_docqa.py       Unit, PDF, provider-mock, API and CLI tests
 .github/workflows/test.yml  Proposed offline checks on push / pull request
-Dockerfile                Local API container recipe
+Dockerfile                Non-root protected API container recipe
+deploy/aws/                ECS Fargate task template and local renderer
+docs/CLOUD_DEPLOYMENT.md   AWS and Google Cloud Run deployment preparation
 ```
 
 The original demo recording is preserved; it shows the earlier version of the interactive app.

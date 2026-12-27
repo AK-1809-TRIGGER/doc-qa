@@ -15,3 +15,12 @@ Practice:
 - Run the five commands under evaluation in the README and inspect per-query output.
 - Start the API locally and send one successful and one out-of-vocabulary query.
 - Read and explain `RetrievalIndex.search` before claiming understanding of sparse/dense retrieval.
+
+## Cloud readiness (prepared, not actually deployed)
+
+- **Why a stateless service?** Each request contains bounded fictional/sample text and computes the index for that request. The service holds no long-lived user document database; replicas can run independently. This simplicity trades performance for isolation.
+- **Why ECS Fargate?** ECR stores an immutable image, ECS schedules a task according to its definition and Fargate manages the host. The task execution role retrieves images/secrets and emits logs; the app doesn't need an AWS API task role. The supplied service uses private subnets.
+- **Why Cloud Run?** The same Linux container listens on the runtime PORT. Cloud Run can scale to zero and enforces IAM invocation. Artifact Registry stores the image and a dedicated runtime identity reads one secret.
+- **Why two layers of access checks?** An app token rejects unexpected callers even inside the allowed network. Cloud Run IAM (or private ECS network) controls who can reach the application. The shared token is not a replacement for per-user authorization.
+- **Why resource caps?** A large body or a tiny chunk stride can overload vector fitting. Enforce a 256 KiB body limit before parsing, max 128 chunks before vectorization, one in-flight index per process, and no sensitive request logging. Test rejects unknown tokens, oversized bodies, private validation echo and concurrent queries.
+- **What's proven?** Local CLI/API and guard tests only. Docker build, cloud IAM policies, networking, real cloud deployment, remote performance/cost and reliability remain unverified. Do not claim AWS/GCP deployment on a résumé until you've actually performed and explained it.

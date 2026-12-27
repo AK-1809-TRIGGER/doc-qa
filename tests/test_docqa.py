@@ -113,7 +113,7 @@ class DocQATest(unittest.TestCase):
         self.assertEqual(answer_with_groq("Unknown?", [], lambda _: self.fail("called")), ABSTAIN_TEXT)
 
     def test_api_succeeds_and_rejects_invalid_parameters(self):
-        client = TestClient(app)
+        client = TestClient(app, client=("127.0.0.1", 44444))
         self.assertEqual(client.get("/health").json(), {"status": "ok"})
         result = client.post("/query", json={"document": self.pages[0], "question": "membership costs"})
         self.assertEqual(result.status_code, 200)
