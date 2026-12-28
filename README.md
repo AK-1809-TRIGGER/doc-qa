@@ -43,6 +43,38 @@ python app.py examples/handbook.txt --mode groq --question "What is the membersh
 
 Groq is only initialized in this mode. No request is made when retrieval finds no eligible evidence. The generated answer must cite retrieved IDs; an unknown or missing citation is rejected. **Citation validation does not establish factual correctness**: a model may still attach a valid citation to an unsupported statement. Hosted generation was not exercised in the offline tests.
 
+## Interactive Streamlit demo (free Community Cloud ready)
+
+The public demo uses the same local TF-IDF/LSA retriever and stable page/chunk IDs.
+It includes a fictional **six-page, text-based PDF** generated from the evaluation fixture,
+example questions, ranked source excerpts and no-evidence handling. It requires no secrets or external model API.
+
+Run locally from the repository root (Python 3.12):
+
+```bash
+python -m pip install -r demo/requirements.txt
+streamlit run demo/streamlit_app.py
+python -m unittest discover -s demo/tests -v
+```
+
+Community Cloud deployment configuration:
+
+- Repository: `AK-1809-TRIGGER/doc-qa`
+- Branch: `main`
+- Entrypoint: `demo/streamlit_app.py`
+- Python: 3.12; dependencies: `demo/requirements.txt`
+- Do not add API secrets. This is the offline retrieval mode.
+
+The public UI supports the bundled PDF and optional non-sensitive UTF-8 text
+uploads (128 KiB, 60,000 characters, 128 chunks). Arbitrary PDF uploads are disabled
+in this shared demo; use the local CLI for them. Text inputs are sent to the Streamlit
+server, not an LLM service, and the app avoids persistent storage and shared caches.
+Do not upload confidential or personal data. This is a bounded educational demo,
+not an authenticated document-processing service or production availability guarantee.
+Evidence scores are similarity scores, not answer correctness.
+
+A public URL should be listed here only after a successful cloud build and live app verification.
+
 ## Local REST API demo
 
 ```bash
@@ -134,6 +166,8 @@ examples/handbook.txt     Fictional offline demo
 eval/fixture.json         Labeled synthetic queries and evidence
 eval/run.py               Recall, MRR and abstention evaluator
 tests/test_docqa.py       Unit, PDF, provider-mock, API and CLI tests
+demo/streamlit_app.py     Offline interactive demo (public-safe sample PDF / TXT)
+demo/tests/              Streamlit interaction and resource-bound tests
 .github/workflows/test.yml  Proposed offline checks on push / pull request
 Dockerfile                Non-root protected API container recipe
 deploy/aws/                ECS Fargate task template and local renderer
