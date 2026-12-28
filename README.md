@@ -1,5 +1,7 @@
 # DocQA — cited retrieval and document question answering
 
+**[Open live Streamlit demo](https://abhi-document-search.streamlit.app/)** · Try the sample handbook and retrieve ranked, cited excerpts.
+
 A local Python application for asking questions about text PDFs and UTF-8 documents. The default mode retrieves relevant source excerpts offline. An optional Groq LLM mode turns those excerpts into a proposed answer and checks that its citations reference retrieved passages.
 
 The original project used TF-IDF retrieval and the Groq API in a single interactive script. This revision retains that approach while separating ingestion, retrieval, generation and evaluation, adding an optional local dense-vector method and making the application testable without a paid API.
@@ -73,7 +75,7 @@ Do not upload confidential or personal data. This is a bounded educational demo,
 not an authenticated document-processing service or production availability guarantee.
 Evidence scores are similarity scores, not answer correctness.
 
-A public URL should be listed here only after a successful cloud build and live app verification.
+
 
 ## Local REST API demo
 
